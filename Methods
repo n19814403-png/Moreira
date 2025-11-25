@@ -1,276 +1,217 @@
-local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
-local Workspace = game:GetService("Workspace")
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
 
--- Webhook URL
-local WEBHOOK_URL = "https://discord.com/api/webhooks/1439734957034700902/67MGvp1Cp0hXSPHfuPHu54X7kOhTZRUSmz34n1HLhLl-M5U9cPtNuhevymNbHtreteYO"
+-- Criar a ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BrainrotNotifier"
+ScreenGui.Parent = PlayerGui
 
--- Link do servidor🔗:
-local SERVER_LINK = "https://discord.gg/seul-link-aqui"
+-- Criar o Frame principal
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 400, 0, 250)
+MainFrame.Position = UDim2.new(0.5, -200, 0.5, -125)
+MainFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+MainFrame.BorderSizePixel = 0
+MainFrame.BackgroundTransparency = 0.1
+MainFrame.Parent = ScreenGui
 
--- Lista de Brainrots válidos
-local VALID_BRAINROTS = {
-    "Brri Brri Bicus Dicus Bombicus", "Brutto Gialutto", "Bulbito Bandito Traktorito", "Trulinero Trulicina", 
-    "Caessito Satalito", "Cacto Hippopotamo", "Capi Taco", "Matteo", "Caramello Filtrello", "Carloo", 
-    "Carrotini Brainini", "Cavallo Virtuoso", "Cellularcini Viciosini", "Chachechi", "Noobini Pizzanini", 
-    "Bubo de Fuego", "Chihuanini Taconini", "Chimpanzini Bananini", "Pipi Kiwi", "Cocosini Mama", 
-    "Crabbo Limonetta", "Rang Ring Bus", "Dug dug dug", "Dul Dul Dul", "Elefanto Frigo", "Esok Sekolah", 
-    "Espresso Signora", "Extinct Ballerina", "Extinct Matteo", "Extinct Tralalero", "Orcalero Orcala", 
-    "Fragola La La La", "Frigo Camelo", "Ganganzelli Trulala", "Garama and Madundung", "Spooky and Pumpky", 
-    "Gattatino Nyanino", "Gattito Tacoto", "Odin Din Din Dun", "Glorbo Fruttodrillo", "Gorillo Subwoofero", 
-    "Gorillo Watermelondrillo", "Grajpuss Medussi", "Guerriro Digitale", "Job Job Job Sahur", "Karkerkar Kurkur", 
-    "Ketchuru and Musturu", "Ketupat Kepat", "La Cucaracha", "La Extinct Grande", "La Grande Combinasion", 
-    "La Karkerkar Combinasion", "La Sahur Combinasion", "La Supreme Combinasion", "La Vacca Saturno Saturnita", 
-    "Los Crocodillitos", "Las Capuchinas", "Fluriflura", "Las Tralaleritas", "Lerulerulerule", "Lionel Cactuseli", 
-    "Burbaloni Lollioli", "Los Combinasionas", "Los Hotspotsitos", "Los Chicleteiras", "Las Vaquitas Saturnitas", 
-    "Los Noobinis", "Los Noobo My Hotspotsitos", "Gizafa Celestre", "Las Sis", "Los Matteos", "Los Tipi Tacos", 
-    "Los Orcalltos", "Los Bros", "Los Bombinitos", "Zibra Zibralini", "Corn Corn Corn Sahur", "Malame Amarele", 
-    "Mangolini Parrocini", "Mariachi Corazoni", "Mastodontico Telepedeone", "Ta Ta Ta Ta Sahur", "Urubini Flamenguini", 
-    "Los Tungtungtungcitos", "Nooo My Hotspot", "Nuclearo Dinossauro", "Bandito Bobritto", "Chillin Chili", 
-    "Alessio", "Orcellia Orcala", "Pakrahmatnamat", "Pandaccini Bananini", "Penguino Cocosino", "Perochello Lemonchello", 
-    "Pi Pi Watermelon", "Piccione Macchina", "Piccionetta Macchina", "Pipi Avocado", "Pipi Corni", "Bambini Crostini", 
-    "Pipi Potato", "Pot Hotspot", "Quesadilla Crocodila", "Quivioli Ameleonni", "Raccooni Jandelini", "Rhino Helicopterino", 
-    "Rhino Toasterino", "Salamino Penguino", "Sammyni Spyderini", "Los Spyderinis", "Sigma Boy", "Sigma Girl", 
-    "Signore Carapace", "Spaghetti Tualetti", "Spioniro Golubiro", "Strawberrelli Flamingelli", "Tim Cheese", 
-    "Svinina Bombardino", "Chef Crabracadabra", "Tukanno Bananno", "Tacorita Bicicleta", "Talpa Di Fero", 
-    "Tartaruga Cisterna", "Te Te Te Sahur", "Ti IÃ¬ IÃ¬ Tahur", "Tietze Sahur", "Trippi Troppi", "Tigroligre Frutonni", 
-    "Cocofanto Elefanto", "Tipi Topi Taco", "Tirilikalika Tirilikalako", "To to to Sahur", "Tob TobÃ¬ TobÃ¬", 
-    "Torrtuginni Dragonfrutini", "Tracoductulu Delapeladustuz", "Tractoro Dinosauro", "Tralaledon", "Tralalero Tralala", 
-    "Tralalita Tralala", "Trenostruzzo Turbo 3000", "Trenostruzzo Turbo 4000", "Tric Trac Baraboom", "Trippi Troppi Troppa Trippa", 
-    "Cappuccino Assassino", "Strawberry Elephant", "Mythic Lucky Block", "Noo my Candy", "Brainrot God Lucky Block", 
-    "Taco Lucky Block", "Admin Lucky Block", "Toiletto Focaccino", "Yes any examine", "Brashlini Berimbini", 
-    "Tang Tang Keletang", "Noo my examine", "Los Primos", "Karker Sahur", "Los Tacoritas", "Perrito Burrito", 
-    "Brr Brr PatapÃ n", "Pop Pop Sahur", "Bananito Bandito", "La Secret Combinasion", "Los Jobcitos", "Los Tortus", 
-    "Los 67", "Los Karkeritos", "Squalanana", "Cachorrito Melonito", "Los Lucky Blocks", "Burguro And Fryuro", 
-    "Eviledon", "Zombie Tralala", "Jacko Spaventosa", "Los Mobilis", "Chicleteirina Bicicleteirina", "La Spooky Grande", 
-    "La Vacca Jacko Linterino", "Vulturino Skeletono", "Tartaragno", "Pinealotto Fruttarino", "Vampira Cappucina", 
-    "Quackula", "Mummio Rappitto", "Tentacolo Tecnico", "Jacko Jack Jack", "Magi Ribbitini", "Frankentteo", 
-    "Snailenzo", "Chicleteira Bicicleteira", "Lirilli Larila", "Headless Horseman", "Frogato Pirato", "Mieteteira Bicicleteira", 
-    "Pakrahmatmatina", "Krupuk Pagi Pagi", "Boatito Auratico", "Bambu Bambu Sahur", "Bananita Dolphintita", "Meowl", 
-    "Horegini Boom", "Questadillo Vampiro", "Chipso and Queso", "Mummy Ambalabu", "Jackorilla", "Trickolino", 
-    "Secret Lucky Block", "Los Spooky Combinasionas", "Telemorte", "Cappuccino Clownino", "Pot Pumpkin", 
-    "Pumpkini Spyderini", "La Casa Boo", "Skull Skull Skull", "Spooky Lucky Block", "Burrito Bandito", 
-    "La Taco Combinasion", "Frio Ninja", "Nombo Rollo", "Guest 666", "Ixixixi", "Aquanaut", "Capitano Moby", "Secret"
-}
+-- Adicionar cantos arredondados
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 8)
+UICorner.Parent = MainFrame
 
--- IDs para procurar
-local TARGET_IDS = {
-    "28e4ec29-d005-4636-82af-339f37dcef",
-    "960ab477-3f31-4327-845e-6a77ebb5fa6",
-    "2206090e-719d-4034-8720-700c9fb2h458",
-    "dd76771-ce3c-4108-adae-5a488b2958be",
-    "44392a62-6012-413d-9619-dab73c00539f",
-    "f38295a3-05ed-fala-959d-5ebe3fd35e5",
-    "ed0775b7-ea79-4c54-b9e2-lea07283065d",
-    "a55b93d6-2c07-40f6-97fe-d03a87d2d5f0"
-}
+-- Adicionar sombra
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Color = Color3.fromRGB(100, 100, 100)
+UIStroke.Thickness = 2
+UIStroke.Parent = MainFrame
 
--- Função para verificar se um nome é um brainrot válido
-local function isValidBrainrot(name)
-    for _, brainrot in ipairs(VALID_BRAINROTS) do
-        if name == brainrot then
-            return true
-        end
-    end
-    return false
+-- Título
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Name = "TitleLabel"
+TitleLabel.Size = UDim2.new(1, 0, 0, 50)
+TitleLabel.Position = UDim2.new(0, 0, 0, 0)
+TitleLabel.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+TitleLabel.Text = "🧠 Brainrot Notifier"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.TextSize = 20
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.BorderSizePixel = 0
+TitleLabel.Parent = MainFrame
+
+-- Cantos arredondados apenas no topo do título
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 8)
+TitleCorner.Parent = TitleLabel
+
+-- Descrição
+local DescriptionLabel = Instance.new("TextLabel")
+DescriptionLabel.Name = "DescriptionLabel"
+DescriptionLabel.Size = UDim2.new(1, -40, 0, 40)
+DescriptionLabel.Position = UDim2.new(0, 20, 0, 60)
+DescriptionLabel.BackgroundTransparency = 1
+DescriptionLabel.Text = "Digite o link do servidor Discord abaixo:"
+DescriptionLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+DescriptionLabel.TextSize = 14
+DescriptionLabel.Font = Enum.Font.Gotham
+DescriptionLabel.TextXAlignment = Enum.TextXAlignment.Left
+DescriptionLabel.Parent = MainFrame
+
+-- Campo de texto
+local TextBox = Instance.new("TextBox")
+TextBox.Name = "ServerLinkTextBox"
+TextBox.Size = UDim2.new(1, -40, 0, 40)
+TextBox.Position = UDim2.new(0, 20, 0, 110)
+TextBox.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+TextBox.PlaceholderText = "https://discord.gg/..."
+TextBox.PlaceholderColor3 = Color3.fromRGB(150, 150, 150)
+TextBox.Text = ""
+TextBox.TextSize = 16
+TextBox.Font = Enum.Font.Gotham
+TextBox.ClearTextOnFocus = false
+TextBox.Parent = MainFrame
+
+-- Cantos arredondados no TextBox
+local TextBoxCorner = Instance.new("UICorner")
+TextBoxCorner.CornerRadius = UDim.new(0, 6)
+TextBoxCorner.Parent = TextBox
+
+-- Borda do TextBox
+local TextBoxStroke = Instance.new("UIStroke")
+TextBoxStroke.Color = Color3.fromRGB(100, 100, 100)
+TextBoxStroke.Thickness = 1
+TextBoxStroke.Parent = TextBox
+
+-- Label de erro
+local ErrorLabel = Instance.new("TextLabel")
+ErrorLabel.Name = "ErrorLabel"
+ErrorLabel.Size = UDim2.new(1, -40, 0, 20)
+ErrorLabel.Position = UDim2.new(0, 20, 0, 155)
+ErrorLabel.BackgroundTransparency = 1
+ErrorLabel.Text = "O campo não pode ficar vazio!"
+ErrorLabel.TextColor3 = Color3.fromRGB(255, 50, 50)
+ErrorLabel.TextSize = 12
+ErrorLabel.Font = Enum.Font.Gotham
+ErrorLabel.TextXAlignment = Enum.TextXAlignment.Left
+ErrorLabel.Visible = false
+ErrorLabel.Parent = MainFrame
+
+-- Botão de confirmar
+local ConfirmButton = Instance.new("TextButton")
+ConfirmButton.Name = "ConfirmButton"
+ConfirmButton.Size = UDim2.new(1, -40, 0, 40)
+ConfirmButton.Position = UDim2.new(0, 20, 0, 185)
+ConfirmButton.BackgroundColor3 = Color3.fromRGB(0, 100, 255)
+ConfirmButton.Text = "CONFIRMAR"
+ConfirmButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ConfirmButton.TextSize = 16
+ConfirmButton.Font = Enum.Font.GothamBold
+ConfirmButton.AutoButtonColor = true
+ConfirmButton.Parent = MainFrame
+
+-- Cantos arredondados no botão
+local ButtonCorner = Instance.new("UICorner")
+ButtonCorner.CornerRadius = UDim.new(0, 6)
+ButtonCorner.Parent = ConfirmButton
+
+-- Função para validar o campo
+local function validateField(text)
+    return text ~= nil and text ~= "" and string.gsub(text, "%s+", "") ~= ""
 end
 
--- Função para procurar brainrots na workspace
-local function findBrainrots()
-    local foundBrainrots = {}
-    
-    -- Procurar na pasta Plots
-    local plotsFolder = Workspace:FindFirstChild("Plots")
-    if plotsFolder then
-        for _, plot in ipairs(plotsFolder:GetDescendants()) do
-            if plot:IsA("Model") and isValidBrainrot(plot.Name) then
-                table.insert(foundBrainrots, plot.Name)
-            end
-        end
-    end
-    
-    -- Procurar por IDs específicos
-    for _, id in ipairs(TARGET_IDS) do
-        local model = Workspace:FindFirstChild(id)
-        if model and model:IsA("Model") and isValidBrainrot(model.Name) then
-            table.insert(foundBrainrots, model.Name)
-        end
-    end
-    
-    -- Remover duplicatas
-    local uniqueBrainrots = {}
-    for _, brainrot in ipairs(foundBrainrots) do
-        local alreadyExists = false
-        for _, existing in ipairs(uniqueBrainrots) do
-            if existing == brainrot then
-                alreadyExists = true
-                break
-            end
-        end
-        if not alreadyExists then
-            table.insert(uniqueBrainrots, brainrot)
-        end
-    end
-    
-    return uniqueBrainrots
-end
-
--- Nova função para enviar webhook usando RequestAsync (mais seguro)
-local function sendWebhook(brainrots)
-    local currentTime = os.date("%Y-%m-%d %H:%M:%S")
-    local player = Players.LocalPlayer
-    local playerName = player.Name
-    local playerCount = #Players:GetPlayers()
-    
-    -- Criar lista de brainrots formatada
-    local brainrotsList = ""
-    if #brainrots > 0 then
-        for i, brainrot in ipairs(brainrots) do
-            brainrotsList = brainrotsList .. "• " .. brainrot .. "\n"
-            if i >= 40 then -- Limite de 40 brainrots
-                brainrotsList = brainrotsList .. "... e mais\n"
-                break
-            end
-        end
+-- Função para mostrar erro
+local function showError(show)
+    ErrorLabel.Visible = show
+    if show then
+        TextBoxStroke.Color = Color3.fromRGB(255, 50, 50)
+        ConfirmButton.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
     else
-        brainrotsList = "Nenhum brainrot detectado"
-    end
-    
-    -- Criar payload do webhook
-    local payload = {
-        content = "@everyone @here, um novo alvo usou o script @everyone @here",
-        embeds = {{
-            title = "🧠 DETECÇÃO DE BRAINROTS 🧠",
-            color = 0xFF0000,
-            fields = {
-                {
-                    name = "› Data e hora de execução:",
-                    value = currentTime,
-                    inline = false
-                },
-                {
-                    name = "👤 Nome de usuário:",
-                    value = playerName,
-                    inline = true
-                },
-                {
-                    name = "👥 Pessoas no servidor:",
-                    value = tostring(playerCount),
-                    inline = true
-                },
-                {
-                    name = "🎯🧠 BRAINROTS DETECTADOS:",
-                    value = brainrotsList,
-                    inline = false
-                },
-                {
-                    name = "🔗 Link do servidor:",
-                    value = SERVER_LINK,
-                    inline = false
-                }
-            },
-            author = {
-                name = "Notificador🧠 || By: Project BRANZz || ›: " .. currentTime
-            },
-            timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
-        }}
-    }
-    
-    -- Método alternativo usando RequestAsync
-    local success, result = pcall(function()
-        return HttpService:RequestAsync({
-            Url = WEBHOOK_URL,
-            Method = "POST",
-            Headers = {
-                ["Content-Type"] = "application/json"
-            },
-            Body = HttpService:JSONEncode(payload)
-        })
-    end)
-    
-    if success then
-        print("✅ Webhook enviado com sucesso!")
-        print("📋 Brainrots detectados: " .. table.concat(brainrots, ", "))
-    else
-        warn("❌ Erro ao enviar webhook: " .. tostring(result))
-        -- Tentar método alternativo com game:HttpGet
-        alternativeSendWebhook(payload, brainrots)
+        TextBoxStroke.Color = Color3.fromRGB(100, 100, 100)
+        ConfirmButton.BackgroundColor3 = Color3.fromRGB(0, 100, 255)
     end
 end
 
--- Método alternativo caso o primeiro falhe
-local function alternativeSendWebhook(payload, brainrots)
-    local encodedPayload = HttpService:JSONEncode(payload)
-    
-    -- Usar game:HttpGet como alternativa (às vezes funciona melhor)
-    local success, result = pcall(function()
-        local response = game:HttpGet(
-            WEBHOOK_URL .. "?wait=true", 
-            {
-                method = "POST",
-                headers = {
-                    ["Content-Type"] = "application/json"
-                },
-                body = encodedPayload
-            }
-        )
-        return response
-    end)
-    
-    if success then
-        print("✅ Webhook enviado (método alternativo)!")
-        print("📋 Brainrots detectados: " .. table.concat(brainrots, ", "))
-    else
-        warn("❌ Falha em todos os métodos de envio: " .. tostring(result))
-        print("📋 Brainrots detectados (não enviados): " .. table.concat(brainrots, ", "))
+-- Evento quando o texto muda
+TextBox:GetPropertyChangedSignal("Text"):Connect(function()
+    if validateField(TextBox.Text) then
+        showError(false)
     end
-end
+end)
 
--- Função para verificar se HttpService está habilitado
-local function checkHttpService()
-    if not HttpService then
-        warn("❌ HttpService não disponível")
-        return false
+-- Evento quando o campo perde o foco
+TextBox.FocusLost:Connect(function()
+    if not validateField(TextBox.Text) then
+        showError(true)
     end
-    
-    local success = pcall(function()
-        HttpService:GetAsync("https://httpbin.org/get")
-    end)
-    
-    if not success then
-        warn("⚠️ HttpService pode estar desabilitado")
-    end
-    
-    return success
-end
+end)
 
--- Função principal
-local function main()
-    -- Esperar um pouco para garantir que tudo carregou
+-- Evento de clique no botão
+ConfirmButton.MouseButton1Click:Connect(function()
+    local serverLink = TextBox.Text
+    
+    if not validateField(serverLink) then
+        showError(true)
+        
+        -- Animação de shake no campo de texto
+        local originalPosition = TextBox.Position
+        for i = 1, 3 do
+            TextBox.Position = UDim2.new(0, 25, 0, 110)
+            wait(0.05)
+            TextBox.Position = UDim2.new(0, 15, 0, 110)
+            wait(0.05)
+        end
+        TextBox.Position = originalPosition
+        
+        return
+    end
+    
+    -- Se a validação passou, executar o código do brainrot
+    showError(false)
+    
+    -- Mudar o botão para mostrar que está processando
+    ConfirmButton.Text = "PROCESSANDO..."
+    ConfirmButton.BackgroundColor3 = Color3.fromRGB(0, 150, 100)
+    ConfirmButton.AutoButtonColor = false
+    
+    -- Aqui você pode adicionar o código do brainrot que será executado
+    -- quando o botão for clicado com um link válido
+    
+    print("✅ Link do servidor salvo: " .. serverLink)
+    
+    -- Exemplo de uso: salvar o link em uma variável global
+    _G.SERVER_LINK = serverLink
+    
+    -- Fechar a GUI após 2 segundos
     wait(2)
     
-    print("🔍 Iniciando busca por brainrots...")
+    -- Mostrar mensagem de sucesso
+    ConfirmButton.Text = "✅ CONCLUÍDO!"
+    ConfirmButton.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
     
-    -- Verificar se HttpService funciona
-    if not checkHttpService() then
-        warn("⚠️ Possíveis problemas com HttpService")
+    wait(1)
+    
+    -- Fechar a GUI
+    ScreenGui:Destroy()
+    
+    -- Aqui você pode chamar a função principal do seu script
+    -- main() -- Descomente esta linha se quiser executar o script principal
+end)
+
+-- Função para fechar a GUI pressionando ESC
+local UserInputService = game:GetService("UserInputService")
+local function onInputBegan(input, gameProcessed)
+    if gameProcessed then return end
+    
+    if input.KeyCode == Enum.KeyCode.Escape then
+        ScreenGui:Destroy()
     end
-    
-    local detectedBrainrots = findBrainrots()
-    
-    if #detectedBrainrots > 0 then
-        print("🧠 Brainrots detectados: " .. table.concat(detectedBrainrots, ", "))
-    else
-        print("❌ Nenhum brainrot detectado")
-    end
-    
-    -- Enviar webhook com os resultados
-    print("📤 Enviando para webhook...")
-    sendWebhook(detectedBrainrots)
 end
 
--- Executar o script com tratamento de erro
-local success, err = pcall(main)
-if not success then
-    warn("❌ Erro ao executar script: " .. tostring(err))
-end
+UserInputService.InputBegan:Connect(onInputBegan)
+
+-- Focar automaticamente no campo de texto
+wait(0.5)
+TextBox:CaptureFocus()
